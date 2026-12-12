@@ -5,9 +5,11 @@ const {randomUUID} = require('node:crypto');
 const {DatabaseSync} = require('node:sqlite');
 const db = new DatabaseSync(path.join(__dirname,'ocean.sqlite'));
 db.exec(fs.readFileSync(path.join(__dirname,'schema.sql'),'utf8'));
-const {claimBottle,countAdrift} = require('./discover.mjs');
+const {claimBottle,countAdrift,myBottles,purgeExpired,unexpired} = require('./discover.mjs');
 const run=(sql,...args)=>db.prepare(sql).run(...args);
 const get=(sql,...args)=>db.prepare(sql).get(...args);
+db.prepare(purgeExpired).run();
+setInterval(() => db.prepare(purgeExpired).run(), 60000).unref();
 http.createServer(async(req,res)=>{
  const url=req.url.split('?')[0];
  const files={'/':['index.html','text/html'],'/app.js':['dist/app.js','text/javascript'],'/style.css':['style.css','text/css']};
@@ -21,7 +23,7 @@ http.createServer(async(req,res)=>{
  if(!person){person=randomUUID();res.setHeader('Set-Cookie','drift='+person+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000');}
  const send=(code,value)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
  try{
- if(url==='/api/me'&&req.method==='GET')return send(200,db.prepare('SELECT body,reply FROM bottles WHERE author=? ORDER BY rowid DESC').all(person));
+ if(url==='/api/me'&&req.method==='GET')return send(200,db.prepare(myBottles).all(person));
  if(req.method!=='POST'||!['/api/cast','/api/find','/api/reply','/api/release'].includes(url))return send(404,{});
  let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>10000)return send(413,{});}
  const {body,id}=JSON.parse(raw||'{}');const now=Date.now();
@@ -30,7 +32,7 @@ http.createServer(async(req,res)=>{
  if(url==='/api/find'){
  const item=db.prepare(claimBottle).get({'1':person,'2':now,'3':randomUUID(),'4':now+3600000});
  return send(200,item||null);}
- if(!get('SELECT id FROM bottles WHERE id=? AND holder=? AND until>? AND reply IS NULL',id,person,now))return send(409,{error:'This bottle has drifted away.'});
+ if(!get('SELECT id FROM bottles WHERE id=? AND holder=? AND until>? AND reply IS NULL AND '+unexpired,id,person,now))return send(409,{error:'This bottle has drifted away.'});
  if(url==='/api/reply')run('UPDATE bottles SET reply=?,holder=NULL WHERE id=?',body.trim(),id);
  else{run('INSERT OR IGNORE INTO skips VALUES(?,?)',id,person);run('UPDATE bottles SET holder=NULL WHERE id=?',id);}
  send(200,{});

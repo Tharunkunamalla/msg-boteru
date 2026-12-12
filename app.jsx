@@ -135,6 +135,7 @@ function Collection({ onWrite }) {
       items.length === 0 ? <div className="empty-collection"><span aria-hidden="true">≈</span><h3>Your first bottle starts here.</h3><p>Once you send a message, you can read it and its reply here.</p><button className="cta" onClick={onWrite}>Write a bottle ↗</button></div> :
       items.map((item, index) => <blockquote key={index}>{item.body}
         <p>{item.reply ? 'Reply: ' + item.reply : 'Adrift · Awaiting a reply'}</p>
+        <small>Expires {new Date(item.expires_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</small>
       </blockquote>)}
   </section>;
 }

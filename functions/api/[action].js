@@ -1,4 +1,4 @@
-import { claimBottle, countAdrift } from '../../discover.mjs';
+import { claimBottle, countAdrift, myBottles, purgeExpired, unexpired } from '../../discover.mjs';
 
 export async function onRequest({ request, env, params }) {
   if (params.action === 'count' && request.method === 'GET') {
@@ -10,6 +10,10 @@ export async function onRequest({ request, env, params }) {
     await caches.default.put(key, response.clone());
     return response;
   }
+  if (params.action === 'cleanup' && request.method === 'POST') {
+    const result = await env.DB.prepare(purgeExpired).run();
+    return Response.json({ removed: result.meta.changes }, { headers: { 'Cache-Control': 'no-store' } });
+  }
   const cookie = request.headers.get('Cookie') || '';
   const existing = cookie.match(/(?:^|; *)drift=([a-f0-9-]{36})(?:;|$)/)?.[1];
   const person = existing || crypto.randomUUID();
@@ -19,7 +23,7 @@ export async function onRequest({ request, env, params }) {
   const query = (sql, ...args) => env.DB.prepare(sql).bind(...args);
   const action = params.action;
   if (action === 'me' && request.method === 'GET') {
-    const { results } = await query('SELECT body, reply FROM bottles WHERE author=? ORDER BY rowid DESC', person).all();
+    const { results } = await query(myBottles, person).all();
     return send(results);
   }
   if (request.method !== 'POST' || !['cast','find','release','reply'].includes(action)) return send({}, 404);
@@ -40,7 +44,7 @@ export async function onRequest({ request, env, params }) {
     return send(item);
   }
   if (typeof data.id !== 'string') return send({}, 400);
-  const held = 'id=? AND holder=? AND until>? AND reply IS NULL';
+  const held = 'id=? AND holder=? AND until>? AND reply IS NULL AND ' + unexpired;
   const args = [data.id, person, now];
   let result;
   if (action === 'reply') {

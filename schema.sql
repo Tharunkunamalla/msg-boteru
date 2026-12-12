@@ -14,3 +14,23 @@ CREATE TABLE IF NOT EXISTS skips (
 );
 CREATE INDEX IF NOT EXISTS bottles_open_id ON bottles(id) WHERE reply IS NULL;
 CREATE INDEX IF NOT EXISTS bottles_held ON bottles(holder, until) WHERE holder IS NOT NULL AND reply IS NULL;
+
+CREATE TABLE IF NOT EXISTS bottle_expiry (
+    id TEXT PRIMARY KEY,
+    expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS expiry_deadline ON bottle_expiry(expires_at);
+CREATE TRIGGER IF NOT EXISTS bottle_created AFTER INSERT ON bottles BEGIN
+    INSERT INTO bottle_expiry VALUES (NEW.id, (unixepoch() + 172800) * 1000);
+END;
+CREATE TRIGGER IF NOT EXISTS bottle_answered AFTER UPDATE OF reply ON bottles
+WHEN OLD.reply IS NULL AND NEW.reply IS NOT NULL BEGIN
+    UPDATE bottle_expiry SET expires_at = (unixepoch() + 172800) * 1000 WHERE id = NEW.id;
+END;
+CREATE TRIGGER IF NOT EXISTS bottle_removed AFTER DELETE ON bottles BEGIN
+    DELETE FROM skips WHERE id = OLD.id;
+    DELETE FROM bottle_expiry WHERE id = OLD.id;
+END;
+INSERT INTO bottle_expiry
+SELECT id, (unixepoch() + 172800) * 1000 FROM bottles
+WHERE NOT EXISTS (SELECT 1 FROM bottle_expiry e WHERE e.id = bottles.id);
