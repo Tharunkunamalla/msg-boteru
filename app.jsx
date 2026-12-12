@@ -94,7 +94,7 @@ function BottlePanel() {
   </article>;
 }
 
-function Collection() {
+function Collection({ onWrite }) {
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -105,7 +105,7 @@ function Collection() {
   }, []);
   return <section id="collection"><h2>My bottles</h2>
     {error ? <p role="alert">{error}</p> : !items ? <p>Loading bottles…</p> :
-      items.length === 0 ? <p>Your bottles and their replies will appear here.</p> :
+      items.length === 0 ? <div className="empty-collection"><span aria-hidden="true">≈</span><h3>Your first bottle starts here.</h3><p>Once you send a message, you can read it and its reply here.</p><button className="cta" onClick={onWrite}>Write a bottle ↗</button></div> :
       items.map((item, index) => <blockquote key={index}>{item.body}
         <p>{item.reply ? 'Reply: ' + item.reply : 'Adrift · Awaiting a reply'}</p>
       </blockquote>)}
@@ -114,18 +114,19 @@ function Collection() {
 
 function App() {
   const [home, setHome] = useState(true);
+  const [composerKey, setComposerKey] = useState(0);
   return <>
     <header><a href="/" className="brand"><span>≈</span> Bottlepost</a><nav>
-      <button className={home ? 'active' : ''} onClick={() => setHome(true)}>The ocean</button>
-      <button className={home ? '' : 'active'} onClick={() => setHome(false)}>My bottles</button>
+      <button aria-pressed={home} className={home ? 'active' : ''} onClick={() => setHome(true)}>The ocean</button>
+      <button aria-pressed={!home} className={home ? '' : 'active'} onClick={() => setHome(false)}>My bottles</button>
     </nav></header>
     <main><section hidden={!home}>
       <div className="intro"><div className="label"><i /> ANONYMOUS OCEAN POST</div>
         <h1>Message in a <em>bottle.</em></h1>
         <p>A few words from you, a little ocean, and a stranger somewhere.</p>
       </div>
-      <div className="grid"><OceanArt /><BottlePanel /></div>
-    </section>{!home && <Collection />}</main>
+      <div className="grid"><OceanArt /><BottlePanel key={composerKey} /></div>
+    </section>{!home && <Collection onWrite={() => { setComposerKey(key => key + 1); setHome(true); }} />}</main>
     <footer><span>≈ &nbsp; BOTTLEPOST</span><span>Ocean correspondence club</span></footer>
   </>;
 }
