@@ -22,7 +22,6 @@ function OceanArt() {
   }, []);
   return <article className="art">
     <canvas ref={canvas} role="img" aria-label="A glass bottle floating on teal waves beneath a golden sun" />
-    <div className="plate">FIG. 01 &nbsp; / &nbsp; THE OPEN SEA</div>
     <div className="caption">Adrift in the open ocean</div>
   </article>;
 }
