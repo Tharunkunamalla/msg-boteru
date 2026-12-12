@@ -48,7 +48,7 @@ function OceanArt() {
     return () => observer.disconnect();
   }, []);
   return <article className="art">
-    <canvas ref={canvas} role="img" aria-label="A glass bottle floating on teal waves beneath a golden sun" />
+    <canvas ref={canvas} role="img" aria-label="A glass bottle floating on navy waves beneath a golden sun" />
     <div className="caption">{count === null ? 'Adrift in the open ocean' : `${count.toLocaleString()} ${count === 1 ? 'bottle' : 'bottles'} in the ocean`}</div>
   </article>;
 }
