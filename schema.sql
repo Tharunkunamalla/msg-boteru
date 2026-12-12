@@ -12,3 +12,5 @@ CREATE TABLE IF NOT EXISTS skips (
     person TEXT,
     PRIMARY KEY (id, person)
 );
+CREATE INDEX IF NOT EXISTS bottles_open_id ON bottles(id) WHERE reply IS NULL;
+CREATE INDEX IF NOT EXISTS bottles_held ON bottles(holder, until) WHERE holder IS NOT NULL AND reply IS NULL;

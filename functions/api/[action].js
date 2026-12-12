@@ -1,3 +1,5 @@
+import { claimBottle } from '../../discover.mjs';
+
 export async function onRequest({ request, env, params }) {
   const cookie = request.headers.get('Cookie') || '';
   const existing = cookie.match(/(?:^|; *)drift=([a-f0-9-]{36})(?:;|$)/)?.[1];
@@ -25,11 +27,7 @@ export async function onRequest({ request, env, params }) {
   }
   const now = Date.now();
   if (action === 'find') {
-    const item = await query(`UPDATE bottles SET holder=?, until=? WHERE id=COALESCE(
-      (SELECT id FROM bottles WHERE holder=? AND until>? AND reply IS NULL LIMIT 1),
-      (SELECT id FROM bottles WHERE author!=? AND (holder IS NULL OR until<=?) AND reply IS NULL
-       AND id NOT IN (SELECT id FROM skips WHERE person=?) ORDER BY random() LIMIT 1)
-    ) RETURNING id, body`, person, now + 3600000, person, now, person, now, person).first();
+    const item = await query(claimBottle, person, now, crypto.randomUUID(), now + 3600000).first();
     return send(item);
   }
   if (typeof data.id !== 'string') return send({}, 400);

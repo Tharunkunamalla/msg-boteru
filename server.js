@@ -4,7 +4,8 @@ const path = require('node:path');
 const {randomUUID} = require('node:crypto');
 const {DatabaseSync} = require('node:sqlite');
 const db = new DatabaseSync(path.join(__dirname,'ocean.sqlite'));
-db.exec("CREATE TABLE IF NOT EXISTS bottles(id TEXT PRIMARY KEY, author TEXT, body TEXT, holder TEXT, until INTEGER, reply TEXT); CREATE TABLE IF NOT EXISTS skips(id TEXT,person TEXT, PRIMARY KEY(id,person))");
+db.exec(fs.readFileSync(path.join(__dirname,'schema.sql'),'utf8'));
+const {claimBottle} = require('./discover.mjs');
 const run=(sql,...args)=>db.prepare(sql).run(...args);
 const get=(sql,...args)=>db.prepare(sql).get(...args);
 http.createServer(async(req,res)=>{
@@ -22,8 +23,7 @@ http.createServer(async(req,res)=>{
  if(url==='/api/cast'||url==='/api/reply'){if(typeof body!=='string'||!body.trim()||body.trim().length>1000)return send(400,{error:'Write between 1 and 1,000 characters.'});}
  if(url==='/api/cast'){run('INSERT INTO bottles(id,author,body) VALUES(?,?,?)',randomUUID(),person,body.trim());return send(201,{});}
  if(url==='/api/find'){
- const item=get('SELECT id,body FROM bottles WHERE holder=? AND until>? AND reply IS NULL',person,now)||get('SELECT id,body FROM bottles WHERE author!=? AND (holder IS NULL OR until<=?) AND reply IS NULL AND id NOT IN(SELECT id FROM skips WHERE person=?) ORDER BY random() LIMIT 1',person,now,person);
- if(item)run('UPDATE bottles SET holder=?,until=? WHERE id=?',person,now+3600000,item.id);
+ const item=db.prepare(claimBottle).get({'1':person,'2':now,'3':randomUUID(),'4':now+3600000});
  return send(200,item||null);}
  if(!get('SELECT id FROM bottles WHERE id=? AND holder=? AND until>? AND reply IS NULL',id,person,now))return send(409,{error:'This bottle has drifted away.'});
  if(url==='/api/reply')run('UPDATE bottles SET reply=?,holder=NULL WHERE id=?',body.trim(),id);
