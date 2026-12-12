@@ -9,7 +9,7 @@ const run=(sql,...args)=>db.prepare(sql).run(...args);
 const get=(sql,...args)=>db.prepare(sql).get(...args);
 http.createServer(async(req,res)=>{
  const url=req.url.split('?')[0];
- const files={'/':['index.html','text/html'],'/app.js':['app.js','text/javascript'],'/style.css':['style.css','text/css'],'/sea.js':['sea.js','text/javascript']};
+ const files={'/':['index.html','text/html'],'/app.js':['dist/app.js','text/javascript'],'/style.css':['style.css','text/css']};
  if(Object.hasOwn(files,url)){const [file,type]=files[url];res.writeHead(200,{'Content-Type':type+'; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,file)));}
  let person=(req.headers.cookie||'').match(/(?:^|; )drift=([a-f0-9-]{36})(?:;|$)/)?.[1];
  if(!person){person=randomUUID();res.setHeader('Set-Cookie','drift='+person+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000');}
@@ -31,3 +31,4 @@ http.createServer(async(req,res)=>{
  send(200,{});
  }catch{send(400,{error:'The request could not be completed.'});}
 }).listen(process.env.PORT||3000);
+

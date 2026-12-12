@@ -1,5 +1,5 @@
-const canvas=document.querySelector('canvas'),c=canvas.getContext('2d');
-function paint(){
+export function paint(canvas){
+ const c=canvas.getContext('2d');
  const w=canvas.clientWidth,h=canvas.clientHeight,d=devicePixelRatio;canvas.width=w*d;canvas.height=h*d;c.scale(d*w/560,d*h/420);
  let seed=53;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
  function path(points,fill,stroke,width=1){c.beginPath();for(const p of points){const [method,...args]=p;c[method](...args)}if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}}
@@ -21,4 +21,5 @@ function paint(){
  waves(290,18,'#397d72',2);waves(332,17,'#28675f',4);waves(382,13,'#20594f',1);
  for(let i=0;i<23000;i++){c.fillStyle=i%2?'#fff9d821':'#273d3820';c.fillRect(rand()*560,rand()*420,1,1)}
 }
-new ResizeObserver(paint).observe(canvas);
+
+

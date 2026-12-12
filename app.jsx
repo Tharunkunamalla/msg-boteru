@@ -1,0 +1,133 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { paint } from './sea';
+
+async function api(action, data) {
+  const response = await fetch('/api/' + action, data && {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  const result = await response.json();
+  if (!response.ok) throw Error(result.error || 'Please try again.');
+  return result;
+}
+
+function OceanArt() {
+  const canvas = useRef(null);
+  useEffect(() => {
+    const observer = new ResizeObserver(() => paint(canvas.current));
+    observer.observe(canvas.current);
+    return () => observer.disconnect();
+  }, []);
+  return <article className="art">
+    <canvas ref={canvas} role="img" aria-label="A glass bottle floating on teal waves beneath a golden sun" />
+    <div className="plate">FIG. 01 &nbsp; / &nbsp; THE OPEN SEA</div>
+    <div className="caption">Adrift in the open ocean</div>
+  </article>;
+}
+
+const headings = {
+  write: ['Write a bottle', 'Leave a thought, a story, or a question for a stranger.'],
+  discover: ['Discover a bottle', 'Reach into the ocean for a message from someone new.'],
+  empty: ['Quiet waters', 'There are no bottles for you just yet. Check back soon.'],
+  letter: ['A letter from a stranger', 'Reply to its sender or let it drift on.'],
+  sent: ['Your bottle is adrift.', 'A stranger can now discover your message.'],
+  replied: ['Reply delivered.', 'Your words are waiting for the sender.'],
+};
+
+function BottlePanel() {
+  const [view, setView] = useState('write');
+  const [draft, setDraft] = useState('');
+  const [bottle, setBottle] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const writing = view === 'write' || view === 'sent';
+  const replying = view === 'letter';
+  const [title, note] = headings[view];
+
+  function navigate(next) {
+    setView(next);
+    setDraft('');
+    setError('');
+  }
+  async function perform(action) {
+    setBusy(true);
+    setError('');
+    try { await action(); }
+    catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+  async function find() {
+    const item = await api('find', {});
+    setBottle(item);
+    navigate(item ? 'letter' : 'empty');
+  }
+  async function submit(event) {
+    event.preventDefault();
+    if (!draft.trim()) return;
+    await perform(async () => {
+      await api(replying ? 'reply' : 'cast', { body: draft.trim(), id: bottle?.id });
+      navigate(replying ? 'replied' : 'sent');
+    });
+  }
+  return <article className="panel">
+    <div className="tabs">
+      <button disabled={busy} className={writing ? 'selected' : ''} onClick={() => navigate('write')}>✎ &nbsp; Write a bottle</button>
+      <button disabled={busy} className={writing ? '' : 'selected'} onClick={() => navigate('discover')}>≈ &nbsp; Discover</button>
+    </div>
+    <h2>{title}</h2><p className="note">{note}</p>
+    {replying && <blockquote>{bottle.body}</blockquote>}
+    {(view === 'write' || replying) && <form onSubmit={submit}>
+      <label className="field" htmlFor="message">{replying ? 'YOUR REPLY' : 'YOUR MESSAGE'}<span>{draft.length} / 1000</span></label>
+      <textarea id="message" maxLength={1000} required disabled={busy} placeholder="Dear stranger," value={draft} onChange={e => setDraft(e.target.value)} />
+      <button className="cta" disabled={busy}>{replying ? 'Send reply ↗' : 'Throw into the ocean ↗'}</button>
+    </form>}
+    {view === 'write' && <p className="privacy">Anonymous by nature. No account needed.</p>}
+    {replying && <button className="secondary" disabled={busy} onClick={() => perform(async () => {
+      await api('release', { id: bottle.id });
+      navigate('discover');
+    })}>Return to the ocean</button>}
+    {(view === 'discover' || view === 'empty') && <button className="cta" disabled={busy} onClick={() => perform(find)}>{view === 'empty' ? 'Look again' : 'Look for a bottle'}</button>}
+    {(view === 'sent' || view === 'replied') && <button className="cta" onClick={() => navigate('write')}>Write another bottle</button>}
+    {error && <p role="alert">{error}</p>}
+  </article>;
+}
+
+function Collection() {
+  const [items, setItems] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    api('me').then(data => { if (active) setItems(data); })
+      .catch(() => { if (active) setError('Could not load your bottles. Please try again.'); });
+    return () => { active = false; };
+  }, []);
+  return <section id="collection"><h2>My bottles</h2>
+    {error ? <p role="alert">{error}</p> : !items ? <p>Loading bottles…</p> :
+      items.length === 0 ? <p>Your bottles and their replies will appear here.</p> :
+      items.map((item, index) => <blockquote key={index}>{item.body}
+        <p>{item.reply ? 'Reply: ' + item.reply : 'Adrift · Awaiting a reply'}</p>
+      </blockquote>)}
+  </section>;
+}
+
+function App() {
+  const [home, setHome] = useState(true);
+  return <>
+    <header><a href="/" className="brand"><span>≈</span> Bottlepost</a><nav>
+      <button className={home ? 'active' : ''} onClick={() => setHome(true)}>The ocean</button>
+      <button className={home ? '' : 'active'} onClick={() => setHome(false)}>My bottles</button>
+    </nav></header>
+    <main><section hidden={!home}>
+      <div className="intro"><div className="label"><i /> ANONYMOUS OCEAN POST</div>
+        <h1>Message in a <em>bottle.</em></h1>
+        <p>A few words from you, a little ocean, and a stranger somewhere.</p>
+      </div>
+      <div className="grid"><OceanArt /><BottlePanel /></div>
+    </section>{!home && <Collection />}</main>
+    <footer><span>≈ &nbsp; BOTTLEPOST</span><span>Ocean correspondence club</span></footer>
+  </>;
+}
+
+createRoot(document.getElementById('root')).render(<App />);
