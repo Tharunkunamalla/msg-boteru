@@ -7,9 +7,11 @@ async function api(action, data) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
-  });
-  const result = await response.json();
-  if (!response.ok) throw Error(result.error || 'Please try again.');
+  }).catch(() => { throw Error('We couldn’t reach Bottlepost. Check your connection and try again.'); });
+  const busyMessage = 'Bottlepost is taking a breather. Please try again in a moment. We’re improving the ocean as it grows. Thanks for sticking around and giving this idea a chance.';
+  if (response.status === 429 || response.status >= 500) throw Error(busyMessage);
+  const result = await response.json().catch(() => { throw Error(busyMessage); });
+  if (!response.ok) throw Error(result?.error || 'Please try again.');
   return result;
 }
 
@@ -96,14 +98,15 @@ function BottlePanel() {
 function Collection({ onWrite }) {
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
     api('me').then(data => { if (active) setItems(data); })
-      .catch(() => { if (active) setError('Could not load your bottles. Please try again.'); });
+      .catch(err => { if (active) setError(err.message); });
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
   return <section id="collection"><h2>My bottles</h2>
-    {error ? <p role="alert">{error}</p> : !items ? <p>Loading bottles…</p> :
+    {error ? <><p role="alert">{error}</p><button className="secondary" onClick={() => { setError(''); setAttempt(n => n + 1); }}>Try again</button></> : !items ? <p>Loading bottles…</p> :
       items.length === 0 ? <div className="empty-collection"><span aria-hidden="true">≈</span><h3>Your first bottle starts here.</h3><p>Once you send a message, you can read it and its reply here.</p><button className="cta" onClick={onWrite}>Write a bottle ↗</button></div> :
       items.map((item, index) => <blockquote key={index}>{item.body}
         <p>{item.reply ? 'Reply: ' + item.reply : 'Adrift · Awaiting a reply'}</p>
