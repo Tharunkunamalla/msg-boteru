@@ -129,7 +129,14 @@ function App() {
       </div>
       <div className="grid"><OceanArt /><BottlePanel key={composerKey} /></div>
     </section>{!home && <Collection onWrite={() => { setComposerKey(key => key + 1); setHome(true); }} />}</main>
-    <footer><span>≈ &nbsp; BOTTLEPOST</span><span>Ocean correspondence club</span></footer>
+    <footer>
+      <span>≈ &nbsp; BOTTLEPOST</span>
+      <div className="footer-support">
+        <span>Enjoyed finding a bottle? Help cover hosting as Bottlepost grows.</span>
+        <a href="https://buymeacoffee.com/tharun_0509" target="_blank" rel="noopener noreferrer">☕ Buy me a coffee</a>
+      </div>
+      <span>Ocean correspondence club</span>
+    </footer>
   </>;
 }
 
