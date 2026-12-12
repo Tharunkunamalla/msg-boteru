@@ -33,7 +33,8 @@ button, a, textarea { outline-offset: 3px; }
 :focus-visible { outline: 3px solid #a4632f; }
 .cta { min-height: 46px; background: #225e50; }
 .cta:hover:enabled { background: #174a3f; }
-.secondary:hover:enabled, nav button:hover, .tabs button:hover { background: #dfe7d8; }
+.secondary:hover:enabled, .tabs button:hover { background: #dfe7d8; }
+nav button:not(.active):hover { color: #347769; }
 #collection { width: min(100%, 760px); margin-inline: auto; padding-block: 44px; }
 #collection h2 { margin-top: 0; }
 .empty-collection, #collection blockquote {
