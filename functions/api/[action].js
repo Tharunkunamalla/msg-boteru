@@ -1,6 +1,15 @@
-import { claimBottle } from '../../discover.mjs';
+import { claimBottle, countAdrift } from '../../discover.mjs';
 
 export async function onRequest({ request, env, params }) {
+  if (params.action === 'count' && request.method === 'GET') {
+    const key = new Request(new URL('/api/count', request.url));
+    const cached = await caches.default.match(key);
+    if (cached) return cached;
+    const total = await env.DB.prepare(countAdrift).bind(Date.now()).first();
+    const response = Response.json(total, { headers: { 'Cache-Control': 'public, max-age=30' } });
+    await caches.default.put(key, response.clone());
+    return response;
+  }
   const cookie = request.headers.get('Cookie') || '';
   const existing = cookie.match(/(?:^|; *)drift=([a-f0-9-]{36})(?:;|$)/)?.[1];
   const person = existing || crypto.randomUUID();

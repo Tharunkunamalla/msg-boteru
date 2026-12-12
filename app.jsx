@@ -17,6 +17,31 @@ async function api(action, data) {
 
 function OceanArt() {
   const canvas = useRef(null);
+  const [count, setCount] = useState(null);
+  useEffect(() => {
+    let active = true;
+    let pending = false;
+    async function refresh() {
+      if (document.hidden || pending) return;
+      pending = true;
+      try {
+        const total = await api('count');
+        if (active && Number.isSafeInteger(total?.count)) setCount(total.count);
+      } catch {
+        if (active) setCount(null);
+      } finally {
+        pending = false;
+      }
+    }
+    refresh();
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
   useEffect(() => {
     const observer = new ResizeObserver(() => paint(canvas.current));
     observer.observe(canvas.current);
@@ -24,7 +49,7 @@ function OceanArt() {
   }, []);
   return <article className="art">
     <canvas ref={canvas} role="img" aria-label="A glass bottle floating on teal waves beneath a golden sun" />
-    <div className="caption">Adrift in the open ocean</div>
+    <div className="caption">{count === null ? 'Adrift in the open ocean' : `${count.toLocaleString()} ${count === 1 ? 'bottle' : 'bottles'} in the ocean`}</div>
   </article>;
 }
 

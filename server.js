@@ -5,13 +5,18 @@ const {randomUUID} = require('node:crypto');
 const {DatabaseSync} = require('node:sqlite');
 const db = new DatabaseSync(path.join(__dirname,'ocean.sqlite'));
 db.exec(fs.readFileSync(path.join(__dirname,'schema.sql'),'utf8'));
-const {claimBottle} = require('./discover.mjs');
+const {claimBottle,countAdrift} = require('./discover.mjs');
 const run=(sql,...args)=>db.prepare(sql).run(...args);
 const get=(sql,...args)=>db.prepare(sql).get(...args);
 http.createServer(async(req,res)=>{
  const url=req.url.split('?')[0];
  const files={'/':['index.html','text/html'],'/app.js':['dist/app.js','text/javascript'],'/style.css':['style.css','text/css']};
  if(Object.hasOwn(files,url)){const [file,type]=files[url];res.writeHead(200,{'Content-Type':type+'; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,file)));}
+ if(url==='/api/count' && req.method==='GET'){
+   const total=db.prepare(countAdrift).get(Date.now());
+   res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'public, max-age=30'});
+   return res.end(JSON.stringify(total));
+ }
  let person=(req.headers.cookie||'').match(/(?:^|; )drift=([a-f0-9-]{36})(?:;|$)/)?.[1];
  if(!person){person=randomUUID();res.setHeader('Set-Cookie','drift='+person+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000');}
  const send=(code,value)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));};

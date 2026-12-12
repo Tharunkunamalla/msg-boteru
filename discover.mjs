@@ -9,3 +9,7 @@ export const claimBottle = `
     (SELECT id FROM bottles WHERE id >= ?3 AND ${eligible} ORDER BY id LIMIT 1),
     (SELECT id FROM bottles WHERE id < ?3 AND ${eligible} ORDER BY id LIMIT 1)
   ) RETURNING id, body`;
+
+export const countAdrift = `
+  SELECT COUNT(*) AS count FROM bottles
+  WHERE reply IS NULL AND (holder IS NULL OR until <= ?)`;
