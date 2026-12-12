@@ -99,8 +99,8 @@ function BottlePanel() {
   }
   return <article className="panel">
     <div className="tabs">
-      <button disabled={busy} className={writing ? 'selected' : ''} onClick={() => navigate('write')}>✎ &nbsp; Write a bottle</button>
-      <button disabled={busy} className={writing ? '' : 'selected'} onClick={() => navigate('discover')}>≈ &nbsp; Discover</button>
+      <button aria-pressed={writing} disabled={busy} className={writing ? 'selected' : ''} onClick={() => navigate('write')}>✎ &nbsp; Write a bottle</button>
+      <button aria-pressed={!writing} disabled={busy} className={writing ? '' : 'selected'} onClick={() => navigate('discover')}>≈ &nbsp; Discover</button>
     </div>
     <h2>{title}</h2><p className="note">{note}</p>
     {replying && <blockquote>{bottle.body}</blockquote>}
