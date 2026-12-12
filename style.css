@@ -60,30 +60,17 @@ nav button:not(.active):hover { color: #347769; }
 }
 html { scrollbar-gutter: stable; }
 
-footer { align-items: center; gap: 16px; flex-wrap: wrap; }
-.footer-support { display: grid; justify-items: center; gap: 4px; text-align: center; }
-.footer-support a { color: #225e50; padding: 5px; font: 600 14px Arial, sans-serif; text-underline-offset: 3px; }
+nav { display: flex; align-items: center; }
+.support-link { display: inline-flex; align-items: center; gap: 5px; color: #225e50; font: 600 13px Arial, sans-serif; text-underline-offset: 3px; }
+.support-link.compact { margin-left: 8px; padding: 9px; text-decoration: none; }
+.support-link:hover { text-decoration: underline; }
+footer { align-items: center; flex-wrap: wrap; gap: 12px; }
+.footer-support { width: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; line-height: 1.5; }
 @media (max-width: 740px) {
-  .footer-support { order: -1; width: 100%; }
+  .compact .support-label { display: none; }
+  .support-link.compact { margin-left: 0; font-size: 17px; }
 }
-.ocean-support {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 6px 18px;
-  margin: 0 auto 24px;
-  padding: 10px 16px;
-  border-block: 1px solid var(--edge);
-  text-align: center;
-  font-size: 15px;
+@media (max-width: 380px) {
+  header { gap: 2px; width: 96%; }
+  nav button { padding-inline: 5px; }
 }
-.ocean-support a {
-  padding: 8px 14px;
-  border-radius: 20px;
-  background: #e4eade;
-  color: #225e50;
-  font: 600 14px Arial, sans-serif;
-  text-decoration: none;
-}
-.ocean-support a:hover { background: #d7e4d6; }

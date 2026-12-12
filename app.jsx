@@ -114,13 +114,11 @@ function Collection({ onWrite }) {
   </section>;
 }
 
-function SupportLink({ className }) {
-  return <div className={className}>
-    <em>Enjoyed finding a bottle? Help cover hosting as Bottlepost grows.</em>
-    <a href="https://buymeacoffee.com/tharun_0509" target="_blank" rel="noopener noreferrer">☕ Buy me a coffee</a>
-  </div>;
+function SupportLink({ compact = false }) {
+  return <a className={compact ? 'support-link compact' : 'support-link'} href="https://buymeacoffee.com/tharun_0509" target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee">
+    <span aria-hidden="true">☕</span><span className="support-label">Buy me a coffee</span>
+  </a>;
 }
-
 function App() {
   const [home, setHome] = useState(true);
   const [composerKey, setComposerKey] = useState(0);
@@ -128,19 +126,20 @@ function App() {
     <header><a href="/" className="brand"><span>≈</span> Bottlepost</a><nav>
       <button aria-pressed={home} className={home ? 'active' : ''} onClick={() => setHome(true)}>The ocean</button>
       <button aria-pressed={!home} className={home ? '' : 'active'} onClick={() => setHome(false)}>My bottles</button>
+      <SupportLink compact />
     </nav></header>
     <main><section hidden={!home}>
       <div className="intro"><div className="label"><i /> ANONYMOUS OCEAN POST</div>
         <h1>Message in a <em>bottle.</em></h1>
         <p>A few words from you, a little ocean, and a stranger somewhere.</p>
       </div>
-      <SupportLink className="ocean-support" />
       <div className="grid"><OceanArt /><BottlePanel key={composerKey} /></div>
     </section>{!home && <Collection onWrite={() => { setComposerKey(key => key + 1); setHome(true); }} />}</main>
     <footer>
       <span>≈ &nbsp; BOTTLEPOST</span>
-      <SupportLink className="footer-support" />
+
       <span>Ocean correspondence club</span>
+      <div className="footer-support"><em>Enjoyed finding a bottle? Help cover hosting as Bottlepost grows.</em><SupportLink /></div>
     </footer>
   </>;
 }
