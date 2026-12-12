@@ -23,7 +23,7 @@ h1 { line-height: 1.06; }
 .tabs button, nav button { min-height: 42px; }
 .field { color: #496357; }
 textarea {
-  background: repeating-linear-gradient(transparent 0 27px, #d7dbcc 27px 28px) 0 9px / 100% 28px, #fcfaf2;
+  background: #fcfaf2;
   padding: 14px 16px;
   min-height: 144px;
   line-height: 28px;
