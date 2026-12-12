@@ -114,6 +114,13 @@ function Collection({ onWrite }) {
   </section>;
 }
 
+function SupportLink({ className }) {
+  return <div className={className}>
+    <em>Enjoyed finding a bottle? Help cover hosting as Bottlepost grows.</em>
+    <a href="https://buymeacoffee.com/tharun_0509" target="_blank" rel="noopener noreferrer">☕ Buy me a coffee</a>
+  </div>;
+}
+
 function App() {
   const [home, setHome] = useState(true);
   const [composerKey, setComposerKey] = useState(0);
@@ -127,14 +134,12 @@ function App() {
         <h1>Message in a <em>bottle.</em></h1>
         <p>A few words from you, a little ocean, and a stranger somewhere.</p>
       </div>
+      <SupportLink className="ocean-support" />
       <div className="grid"><OceanArt /><BottlePanel key={composerKey} /></div>
     </section>{!home && <Collection onWrite={() => { setComposerKey(key => key + 1); setHome(true); }} />}</main>
     <footer>
       <span>≈ &nbsp; BOTTLEPOST</span>
-      <div className="footer-support">
-        <span>Enjoyed finding a bottle? Help cover hosting as Bottlepost grows.</span>
-        <a href="https://buymeacoffee.com/tharun_0509" target="_blank" rel="noopener noreferrer">☕ Buy me a coffee</a>
-      </div>
+      <SupportLink className="footer-support" />
       <span>Ocean correspondence club</span>
     </footer>
   </>;

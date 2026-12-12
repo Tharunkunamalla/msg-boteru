@@ -66,3 +66,24 @@ footer { align-items: center; gap: 16px; flex-wrap: wrap; }
 @media (max-width: 740px) {
   .footer-support { order: -1; width: 100%; }
 }
+.ocean-support {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 18px;
+  margin: 0 auto 24px;
+  padding: 10px 16px;
+  border-block: 1px solid var(--edge);
+  text-align: center;
+  font-size: 15px;
+}
+.ocean-support a {
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #e4eade;
+  color: #225e50;
+  font: 600 14px Arial, sans-serif;
+  text-decoration: none;
+}
+.ocean-support a:hover { background: #d7e4d6; }
