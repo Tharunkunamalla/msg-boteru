@@ -79,8 +79,9 @@ body { background: radial-gradient(#74634c13 .65px, transparent .85px) 0 0 / 4px
 header { border-bottom: 3px double #a69880; }
 .brand { font-style: italic; }
 .brand span { border-radius: 2px; background: var(--ink); border: 2px dashed #e9d8b5; transform: rotate(-5deg); }
-nav button { border-radius: 999px; color: #32645e; }
-nav button.active, nav button:hover, nav button:focus-visible { background: #e4eade; color: #193f40; }
+nav button { border-radius: 999px; color: var(--ink); }
+nav button.active { background: #e8ddc9; }
+nav button:hover { color: var(--red); }
 .support-link, h1 em, .empty-collection > span { color: var(--red); }
 .intro { text-align: left; }
 .intro p { margin-inline: 0; max-width: none; }
