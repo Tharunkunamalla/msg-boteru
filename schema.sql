@@ -36,3 +36,10 @@ END;
 INSERT INTO bottle_expiry
 SELECT id, (unixepoch() + 172800) * 1000 FROM bottles
 WHERE NOT EXISTS (SELECT 1 FROM bottle_expiry e WHERE e.id = bottles.id);
+
+CREATE TABLE IF NOT EXISTS responses (
+    id TEXT, person TEXT, body TEXT NOT NULL, country TEXT,
+    expires_at INTEGER NOT NULL, PRIMARY KEY(id, person)
+);
+CREATE INDEX IF NOT EXISTS response_deadline ON responses(expires_at);
+CREATE INDEX IF NOT EXISTS bottles_author ON bottles(author);

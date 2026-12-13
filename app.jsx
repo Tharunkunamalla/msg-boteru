@@ -57,8 +57,8 @@ const headings = {
   write: ['Write a bottle', 'Leave a thought, a story, or a question for a stranger.'],
   discover: ['Discover a bottle', 'Reach into the ocean for a message from someone new.'],
   empty: ['Quiet waters', 'There are no bottles for you just yet. Check back soon.'],
-  letter: ['A letter from a stranger', 'Reply to its sender or let it drift on.'],
-  sent: ['Your bottle is adrift.', 'A stranger can now discover your message.'],
+  letter: ['A letter from a stranger', 'Reply privately or pass. Others can still find this bottle.'],
+  sent: ['Your bottle is adrift.', 'Strangers can discover your message for 48 hours.'],
   replied: ['Reply delivered.', 'Your words are waiting for the sender.'],
 };
 
@@ -118,7 +118,7 @@ function BottlePanel() {
     {replying && <button className="secondary" disabled={busy} onClick={() => perform(async () => {
       await api('release', { id: bottle.id });
       navigate('discover');
-    })}>Return to the ocean</button>}
+    })}>Pass this bottle</button>}
     {(view === 'discover' || view === 'empty') && <button className="cta" disabled={busy} onClick={() => perform(find)}>{view === 'empty' ? 'Look again' : 'Look for a bottle'}</button>}
     {view === 'replied' && <button className="cta" disabled={busy} onClick={() => perform(find)}>Look for another bottle</button>}
     {view === 'sent' && <button className="cta" onClick={() => navigate('write')}>Write another bottle</button>}
@@ -138,12 +138,12 @@ function Collection({ onWrite }) {
   }, [attempt]);
   return <section id="collection"><h2>My bottles</h2>
     {error ? <><p role="alert">{error}</p><button className="secondary" onClick={() => { setError(''); setAttempt(n => n + 1); }}>Try again</button></> : !items ? <p>Loading bottles…</p> :
-      items.length === 0 ? <div className="empty-collection"><span aria-hidden="true">≈</span><h3>Your first bottle starts here.</h3><p>Once you send a message, you can read it and its reply here.</p><button className="cta" onClick={onWrite}>Write a bottle ↗</button></div> :
+      items.length === 0 ? <div className="empty-collection"><span aria-hidden="true">≈</span><h3>Your first bottle starts here.</h3><p>Once you send a message, you can read it and its replies here.</p><button className="cta" onClick={onWrite}>Write a bottle ↗</button></div> :
       items.map((item, index) => <blockquote key={index}>{item.body}
-        {item.reply ? <p>
-          <strong className="origin">{item.reply_country ? 'Reply from ' + countries.of(item.reply_country) : 'Reply'}</strong>
-          {item.reply}
-        </p> : <p>Adrift · Awaiting a reply</p>}
+        {item.replies.length ? item.replies.map((reply, position) => <p key={position}>
+          <strong className="origin">{reply.country ? 'Reply from ' + countries.of(reply.country) : 'Reply'}</strong>
+          {reply.body}
+        </p>) : <p>Adrift · Awaiting a reply</p>}
         <small>Expires {new Date(item.expires_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</small>
       </blockquote>)}
   </section>;
