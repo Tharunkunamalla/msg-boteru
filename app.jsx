@@ -65,7 +65,6 @@ const headings = {
 function BottlePanel() {
   const [view, setView] = useState('write');
   const [draft, setDraft] = useState('');
-  const [shareCountry, setShareCountry] = useState(false);
   const [bottle, setBottle] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -76,7 +75,6 @@ function BottlePanel() {
   function navigate(next) {
     setView(next);
     setDraft('');
-    setShareCountry(false);
     setError('');
   }
   async function perform(action) {
@@ -95,7 +93,7 @@ function BottlePanel() {
     event.preventDefault();
     if (!draft.trim()) return;
     await perform(async () => {
-      await api(replying ? 'reply' : 'cast', { body: draft.trim(), id: bottle?.id, shareCountry });
+      await api(replying ? 'reply' : 'cast', { body: draft.trim(), id: bottle?.id });
       navigate(replying ? 'replied' : 'sent');
     });
   }
@@ -112,13 +110,9 @@ function BottlePanel() {
     {(view === 'write' || replying) && <form onSubmit={submit}>
       <label className="field" htmlFor="message">{replying ? 'YOUR REPLY' : 'YOUR MESSAGE'}<span>{draft.length} / 1000</span></label>
       <textarea id="message" maxLength={1000} required disabled={busy} placeholder="Dear stranger," value={draft} onChange={e => setDraft(e.target.value)} />
-      {!replying && <label className="country-choice">
-        <input type="checkbox" checked={shareCountry} disabled={busy} onChange={event => setShareCountry(event.target.checked)} />
-        Show my country on this bottle
-      </label>}
       <button className="cta" disabled={busy}>{replying ? 'Send reply ↗' : 'Throw into the ocean ↗'}</button>
     </form>}
-    {view === 'write' && <p className="privacy">Anonymous by nature. No account needed.</p>}
+    {view === 'write' && <p className="privacy">Your bottle shows your country when detected.</p>}
     {replying && <button className="secondary" disabled={busy} onClick={() => perform(async () => {
       await api('release', { id: bottle.id });
       navigate('discover');

@@ -36,7 +36,7 @@ export async function onRequest({ request, env, params }) {
   }
   if (action === 'cast') {
     const code = request.cf?.country;
-    const country = data.shareCountry === true && /^[A-Z]{2}$/.test(code) && !['XX', 'ZZ'].includes(code)
+    const country = /^[A-Z]{2}$/.test(code) && !['XX', 'ZZ'].includes(code)
       ? code : null;
     await query('INSERT INTO bottles(id,author,body,country) VALUES(?,?,?,?)', crypto.randomUUID(), person, body, country).run();
     return send({}, 201);

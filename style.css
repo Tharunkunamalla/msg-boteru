@@ -58,8 +58,6 @@ button, a, textarea { outline-offset: 3px; }
   .brand { gap: 6px; }
 }
 html { scrollbar-gutter: stable; }
-.country-choice { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font: 14px Arial, sans-serif; cursor: pointer; }
-.country-choice input { margin: 0; accent-color: var(--red); width: 16px; height: 16px; }
 .origin { display: block; margin-bottom: 10px; color: var(--red); font: bold 14px Georgia, serif; }
 
 nav { display: flex; align-items: center; }
