@@ -62,6 +62,8 @@ const headings = {
   replied: ['Reply delivered.', 'Your words are waiting for the sender.'],
 };
 
+const countries = new Intl.DisplayNames('en', { type: 'region' });
+
 function BottlePanel() {
   const [view, setView] = useState('write');
   const [draft, setDraft] = useState('');
@@ -104,7 +106,7 @@ function BottlePanel() {
     </div>
     <h2>{title}</h2><p className="note">{note}</p>
     {replying && <blockquote>
-      {bottle.country && <strong className="origin">From {new Intl.DisplayNames('en', { type: 'region' }).of(bottle.country)}</strong>}
+      {bottle.country && <strong className="origin">From {countries.of(bottle.country)}</strong>}
       {bottle.body}
     </blockquote>}
     {(view === 'write' || replying) && <form onSubmit={submit}>
@@ -112,7 +114,7 @@ function BottlePanel() {
       <textarea id="message" maxLength={1000} required disabled={busy} placeholder="Dear stranger," value={draft} onChange={e => setDraft(e.target.value)} />
       <button className="cta" disabled={busy}>{replying ? 'Send reply ↗' : 'Throw into the ocean ↗'}</button>
     </form>}
-    {view === 'write' && <p className="privacy">Your bottle shows your country when detected.</p>}
+    {(view === 'write' || replying) && <p className="privacy">Your {replying ? 'reply' : 'bottle'} shows your country when detected.</p>}
     {replying && <button className="secondary" disabled={busy} onClick={() => perform(async () => {
       await api('release', { id: bottle.id });
       navigate('discover');
@@ -137,7 +139,10 @@ function Collection({ onWrite }) {
     {error ? <><p role="alert">{error}</p><button className="secondary" onClick={() => { setError(''); setAttempt(n => n + 1); }}>Try again</button></> : !items ? <p>Loading bottles…</p> :
       items.length === 0 ? <div className="empty-collection"><span aria-hidden="true">≈</span><h3>Your first bottle starts here.</h3><p>Once you send a message, you can read it and its reply here.</p><button className="cta" onClick={onWrite}>Write a bottle ↗</button></div> :
       items.map((item, index) => <blockquote key={index}>{item.body}
-        <p>{item.reply ? 'Reply: ' + item.reply : 'Adrift · Awaiting a reply'}</p>
+        {item.reply ? <p>
+          <strong className="origin">{item.reply_country ? 'Reply from ' + countries.of(item.reply_country) : 'Reply'}</strong>
+          {item.reply}
+        </p> : <p>Adrift · Awaiting a reply</p>}
         <small>Expires {new Date(item.expires_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</small>
       </blockquote>)}
   </section>;

@@ -34,10 +34,9 @@ export async function onRequest({ request, env, params }) {
   if (['cast','reply'].includes(action) && (!body || body.length > 1000)) {
     return send({ error: 'Write between 1 and 1,000 characters.' }, 400);
   }
+  const code = request.cf?.country;
+  const country = /^[A-Z]{2}$/.test(code) && !['XX', 'ZZ'].includes(code) ? code : null;
   if (action === 'cast') {
-    const code = request.cf?.country;
-    const country = /^[A-Z]{2}$/.test(code) && !['XX', 'ZZ'].includes(code)
-      ? code : null;
     await query('INSERT INTO bottles(id,author,body,country) VALUES(?,?,?,?)', crypto.randomUUID(), person, body, country).run();
     return send({}, 201);
   }
@@ -51,7 +50,7 @@ export async function onRequest({ request, env, params }) {
   const args = [data.id, person, now];
   let result;
   if (action === 'reply') {
-    result = await query('UPDATE bottles SET reply=?, holder=NULL WHERE ' + held, body, ...args).run();
+    result = await query('UPDATE bottles SET reply=?, reply_country=?, holder=NULL WHERE ' + held, body, country, ...args).run();
   } else {
     const results = await env.DB.batch([
       query('INSERT OR IGNORE INTO skips SELECT id, holder FROM bottles WHERE ' + held, ...args),

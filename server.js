@@ -5,8 +5,9 @@ const {randomUUID} = require('node:crypto');
 const {DatabaseSync} = require('node:sqlite');
 const db = new DatabaseSync(path.join(__dirname,'ocean.sqlite'));
 db.exec(fs.readFileSync(path.join(__dirname,'schema.sql'),'utf8'));
-if (!db.prepare('PRAGMA table_info(bottles)').all().some(column => column.name === 'country')) {
-  db.exec('ALTER TABLE bottles ADD COLUMN country TEXT');
+const columns = db.prepare('PRAGMA table_info(bottles)').all().map(column => column.name);
+for (const name of ['country', 'reply_country']) {
+  if (!columns.includes(name)) db.exec('ALTER TABLE bottles ADD COLUMN ' + name + ' TEXT');
 }
 const {claimBottle,countAdrift,myBottles,purgeExpired,unexpired} = require('./discover.mjs');
 const run=(sql,...args)=>db.prepare(sql).run(...args);

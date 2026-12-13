@@ -1,5 +1,5 @@
 export const unexpired = "EXISTS (SELECT 1 FROM bottle_expiry e WHERE e.id = bottles.id AND e.expires_at > unixepoch() * 1000)";
-export const myBottles = "SELECT body, reply, expires_at FROM bottles JOIN bottle_expiry USING(id) WHERE author=? AND expires_at > unixepoch() * 1000 ORDER BY bottles.rowid DESC";
+export const myBottles = "SELECT body, reply, reply_country, expires_at FROM bottles JOIN bottle_expiry USING(id) WHERE author=? AND expires_at > unixepoch() * 1000 ORDER BY bottles.rowid DESC";
 export const purgeExpired = "DELETE FROM bottles WHERE id IN (SELECT id FROM bottle_expiry WHERE expires_at <= unixepoch() * 1000 ORDER BY expires_at LIMIT 500)";
 
 const eligible = `

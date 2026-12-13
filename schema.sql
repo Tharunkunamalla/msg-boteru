@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS bottles (
     holder TEXT,
     until INTEGER,
     reply TEXT,
-    country TEXT
+    country TEXT,
+    reply_country TEXT
 );
 
 CREATE TABLE IF NOT EXISTS skips (
