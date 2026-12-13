@@ -65,6 +65,7 @@ const headings = {
 function BottlePanel() {
   const [view, setView] = useState('write');
   const [draft, setDraft] = useState('');
+  const [shareCountry, setShareCountry] = useState(false);
   const [bottle, setBottle] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -75,6 +76,7 @@ function BottlePanel() {
   function navigate(next) {
     setView(next);
     setDraft('');
+    setShareCountry(false);
     setError('');
   }
   async function perform(action) {
@@ -93,7 +95,7 @@ function BottlePanel() {
     event.preventDefault();
     if (!draft.trim()) return;
     await perform(async () => {
-      await api(replying ? 'reply' : 'cast', { body: draft.trim(), id: bottle?.id });
+      await api(replying ? 'reply' : 'cast', { body: draft.trim(), id: bottle?.id, shareCountry });
       navigate(replying ? 'replied' : 'sent');
     });
   }
@@ -103,10 +105,17 @@ function BottlePanel() {
       <button aria-pressed={!writing} disabled={busy} className={writing ? '' : 'selected'} onClick={() => navigate('discover')}>≈ &nbsp; Discover</button>
     </div>
     <h2>{title}</h2><p className="note">{note}</p>
-    {replying && <blockquote>{bottle.body}</blockquote>}
+    {replying && <blockquote>
+      {bottle.country && <strong className="origin">From {new Intl.DisplayNames('en', { type: 'region' }).of(bottle.country)}</strong>}
+      {bottle.body}
+    </blockquote>}
     {(view === 'write' || replying) && <form onSubmit={submit}>
       <label className="field" htmlFor="message">{replying ? 'YOUR REPLY' : 'YOUR MESSAGE'}<span>{draft.length} / 1000</span></label>
       <textarea id="message" maxLength={1000} required disabled={busy} placeholder="Dear stranger," value={draft} onChange={e => setDraft(e.target.value)} />
+      {!replying && <label className="country-choice">
+        <input type="checkbox" checked={shareCountry} disabled={busy} onChange={event => setShareCountry(event.target.checked)} />
+        Show my country on this bottle
+      </label>}
       <button className="cta" disabled={busy}>{replying ? 'Send reply ↗' : 'Throw into the ocean ↗'}</button>
     </form>}
     {view === 'write' && <p className="privacy">Anonymous by nature. No account needed.</p>}

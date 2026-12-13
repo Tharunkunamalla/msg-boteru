@@ -35,7 +35,10 @@ export async function onRequest({ request, env, params }) {
     return send({ error: 'Write between 1 and 1,000 characters.' }, 400);
   }
   if (action === 'cast') {
-    await query('INSERT INTO bottles(id,author,body) VALUES(?,?,?)', crypto.randomUUID(), person, body).run();
+    const code = request.cf?.country;
+    const country = data.shareCountry === true && /^[A-Z]{2}$/.test(code) && !['XX', 'ZZ'].includes(code)
+      ? code : null;
+    await query('INSERT INTO bottles(id,author,body,country) VALUES(?,?,?,?)', crypto.randomUUID(), person, body, country).run();
     return send({}, 201);
   }
   const now = Date.now();

@@ -12,7 +12,7 @@ export const claimBottle = `
     (SELECT id FROM bottles WHERE holder = ?1 AND until > ?2 AND ${unexpired} AND reply IS NULL LIMIT 1),
     (SELECT id FROM bottles WHERE id >= ?3 AND ${eligible} ORDER BY id LIMIT 1),
     (SELECT id FROM bottles WHERE id < ?3 AND ${eligible} ORDER BY id LIMIT 1)
-  ) RETURNING id, body`;
+  ) RETURNING id, body, country`;
 
 export const countAdrift = `
   SELECT COUNT(*) AS count FROM bottles
