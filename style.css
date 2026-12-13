@@ -95,10 +95,6 @@ footer { align-items: center; flex-wrap: wrap; gap: 12px; }
   .compact .support-label { display: none; }
   .support-link.compact { margin-left: 0; font-size: 17px; }
 }
-@media (max-width: 380px) {
-  header { gap: 2px; width: 96%; }
-  nav button { padding-inline: 5px; }
-}
 /* Postcard edition */
 :root { --ink: #202e46; --paper: #f2ebdd; --edge: #c9bda8; --red: #9d3d32; }
 body { background: radial-gradient(#74634c13 .65px, transparent .85px) 0 0 / 4px 4px, var(--paper); }
@@ -133,4 +129,35 @@ textarea { border: 1px solid #b8a98f; border-radius: 2px; background: #fffbf2; }
 .secondary, blockquote { background: #efe5d3; color: var(--ink); border-color: var(--red); }
 :focus-visible, .cta:focus-visible { outline: 3px solid #325f91; outline-offset: 3px; }
 footer { border-top: 3px double #a69880; }
-@media (max-width: 740px) { .intro p { text-wrap: pretty; } }
+@media (min-width: 741px) and (max-width: 900px) {
+  .grid { gap: 16px; grid-template-columns: 4fr 5fr; }
+  .panel { padding: 22px 16px; }
+}
+@media (max-width: 740px) {
+  html { scrollbar-gutter: auto; }
+  .intro p { text-wrap: pretty; }
+  h1 { font-size: clamp(32px, 9.5vw, 46px); }
+  h2 { font-size: clamp(26px, 7vw, 32px); margin-top: 18px; }
+  .panel { min-width: 0; padding: 20px clamp(14px, 4vw, 22px); }
+  .tabs button { padding-inline: 3px; font-size: clamp(13px, 3.6vw, 14px); }
+  textarea { min-height: 120px; padding: 10px 12px; }
+  .privacy { line-height: 1.5; }
+  #collection { padding-block: 14px; }
+  #collection blockquote { padding: 16px; font-size: 17px; }
+  .bottle-list { padding-right: 7px; }
+  footer { padding-block: 12px; gap: 6px; }
+  #root:has(#collection) footer { margin-top: 0; }
+}
+@media (max-width: 420px) {
+  header { flex-direction: column; height: auto; gap: 4px; padding-block: 10px 6px; }
+  nav { width: 100%; }
+  nav button { flex: 1; }
+  .support-link.compact { justify-content: center; min-width: 44px; min-height: 44px; }
+  .intro { padding-block: 20px; }
+  .caption { left: 12px; bottom: 12px; font-size: 12px; }
+}
+@media (max-height: 600px) {
+  #root:has(#collection) footer { display: none; }
+  #collection { padding-block: 8px; }
+  #collection h2 { font-size: 24px; margin-bottom: 8px; }
+}
