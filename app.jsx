@@ -136,7 +136,8 @@ function Collection({ onWrite }) {
       .catch(err => { if (active) setError(err.message); });
     return () => { active = false; };
   }, [attempt]);
-  return <section id="collection"><h2>My bottles</h2>
+  return <section id="collection"><h2 id="collection-title">My bottles</h2>
+    <div className="bottle-list" role="region" aria-labelledby="collection-title" tabIndex={0}>
     {error ? <><p role="alert">{error}</p><button className="secondary" onClick={() => { setError(''); setAttempt(n => n + 1); }}>Try again</button></> : !items ? <p>Loading bottles…</p> :
       items.length === 0 ? <div className="empty-collection"><span aria-hidden="true">≈</span><h3>Your first bottle starts here.</h3><p>Once you send a message, you can read it and its replies here.</p><button className="cta" onClick={onWrite}>Write a bottle ↗</button></div> :
       items.map((item, index) => <blockquote key={index}>{item.body}
@@ -146,6 +147,7 @@ function Collection({ onWrite }) {
         </p>) : <p>Adrift · Awaiting a reply</p>}
         <small>Expires {new Date(item.expires_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</small>
       </blockquote>)}
+    </div>
   </section>;
 }
 

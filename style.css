@@ -34,8 +34,32 @@ button, a, textarea { outline-offset: 3px; }
 .cta { min-height: 46px; background: #225e50; }
 .cta:hover:enabled { background: #174a3f; }
 .secondary:hover:enabled, .tabs button:hover { background: #dfe7d8; }
-#collection { width: min(100%, 760px); margin-inline: auto; padding-block: 44px; }
-#collection h2 { margin-top: 0; }
+#root:has(#collection) { height: 100dvh; min-height: 0; }
+main:has(#collection) { min-height: 0; }
+#collection {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 780px);
+  height: 100%;
+  min-height: 0;
+  margin-inline: auto;
+  padding-top: clamp(12px, 4vh, 44px);
+}
+#collection h2 { margin: 0 0 14px; }
+.bottle-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: #90765c #e8ddc9;
+  scrollbar-width: thin;
+  padding: 0 14px 6px 0;
+}
+.bottle-list blockquote:first-child { margin-top: 0; }
+.bottle-list blockquote:last-child { margin-bottom: 0; }
+#root:has(#collection) footer { margin-top: 14px; }
+@media (max-height: 480px) {
+  #root:has(#collection) footer { display: none; }
+}
 .empty-collection, #collection blockquote {
   border: 1px solid var(--edge);
   border-radius: 14px;
