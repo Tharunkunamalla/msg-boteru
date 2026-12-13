@@ -120,7 +120,8 @@ function BottlePanel() {
       navigate('discover');
     })}>Return to the ocean</button>}
     {(view === 'discover' || view === 'empty') && <button className="cta" disabled={busy} onClick={() => perform(find)}>{view === 'empty' ? 'Look again' : 'Look for a bottle'}</button>}
-    {(view === 'sent' || view === 'replied') && <button className="cta" onClick={() => navigate('write')}>Write another bottle</button>}
+    {view === 'replied' && <button className="cta" disabled={busy} onClick={() => perform(find)}>Look for another bottle</button>}
+    {view === 'sent' && <button className="cta" onClick={() => navigate('write')}>Write another bottle</button>}
     {error && <p role="alert">{error}</p>}
   </article>;
 }
