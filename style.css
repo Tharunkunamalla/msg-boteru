@@ -47,6 +47,7 @@ button, a, textarea { outline-offset: 3px; }
 .empty-collection h3 { font: normal 26px Georgia; margin: 4px 0; }
 .empty-collection .cta { width: auto; margin-top: 8px; }
 #collection blockquote { font-size: 19px; line-height: 1.6; }
+.bottle-list small { display: block; margin-top: 7px; color: #706454; font: 12px/1.4 Arial, sans-serif; }
 #collection blockquote p { margin-bottom: 0; padding-top: 12px; border-top: 1px solid var(--edge); font: 15px/1.6 Arial, sans-serif; }
 @media (max-width: 740px) {
   .grid { gap: 18px; }
