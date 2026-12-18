@@ -16,6 +16,7 @@ export async function onRequest({ request, env, params }) {
   }
   const cookie = request.headers.get('Cookie') || '';
   const existing = cookie.match(/(?:^|; *)drift=([a-f0-9-]{36})(?:;|$)/)?.[1];
+  if (!existing && params.action === 'me') return Response.json([], { headers: { 'Cache-Control': 'no-store' } });
   const person = existing || crypto.randomUUID();
   const headers = { 'Cache-Control': 'no-store' };
   if (!existing) headers['Set-Cookie'] = 'drift=' + person + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000';

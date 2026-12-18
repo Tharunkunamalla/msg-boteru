@@ -27,6 +27,7 @@ http.createServer(async(req,res)=>{
    return res.end(JSON.stringify(total));
  }
  let person=(req.headers.cookie||'').match(/(?:^|; )drift=([a-f0-9-]{36})(?:;|$)/)?.[1];
+ if(!person && url==='/api/me'){res.setHeader('Cache-Control','no-store');return res.end('[]');}
  if(!person){person=randomUUID();res.setHeader('Set-Cookie','drift='+person+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000');}
  const send=(code,value)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
  try{

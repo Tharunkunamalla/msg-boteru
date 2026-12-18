@@ -161,3 +161,4 @@ footer { border-top: 3px double #a69880; }
   #collection { padding-block: 8px; }
   #collection h2 { font-size: 24px; margin-bottom: 8px; }
 }
+.reply-badge { display:inline-block; margin:0 5px; border-radius:20px; padding:3px 7px; background:#963b28; color:white; font: bold 12px Arial; }

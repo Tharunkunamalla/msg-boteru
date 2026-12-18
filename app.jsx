@@ -126,22 +126,65 @@ function BottlePanel() {
   </article>;
 }
 
-function Collection({ onWrite }) {
+function useInbox(home) {
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const seen = useRef(new Set());
+  const [fresh, setFresh] = useState(new Set());
   useEffect(() => {
     let active = true;
-    api('me').then(data => { if (active) setItems(data); })
-      .catch(err => { if (active) setError(err.message); });
-    return () => { active = false; };
-  }, [attempt]);
+    let pending = false;
+    const storageKey = 'bottlepost.seen';
+    setItems(null);
+    setError('');
+    setFresh(new Set());
+    async function refresh() {
+      if (pending || document.hidden) return;
+      pending = true;
+      try {
+        const data = await api('me');
+        if (!active || document.hidden) return;
+        const keys = data.flatMap(item => item.replies.map(reply => reply.key));
+        try {
+          const saved = localStorage.getItem(storageKey);
+          if (saved) seen.current = new Set(JSON.parse(saved));
+        } catch {}
+        const alreadySeen = seen.current;
+        setFresh(previous => new Set(keys.filter(key =>
+          !alreadySeen.has(key) || (!home && previous.has(key)))));
+        if (!home) {
+          seen.current = new Set(keys);
+          try { localStorage.setItem(storageKey, JSON.stringify(keys)); } catch {}
+        }
+        setItems(data);
+        setError('');
+      } catch (err) {
+        if (active) setError(err.message);
+      } finally {
+        pending = false;
+      }
+    }
+    refresh();
+    const timer = setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [home, attempt]);
+  return { items, fresh, error: items ? '' : error, retry: () => setAttempt(n => n + 1) };
+}
+
+function Collection({ onWrite, items, fresh, error, retry }) {
   return <section id="collection"><h2 id="collection-title">My bottles</h2>
     <div className="bottle-list" role="region" aria-labelledby="collection-title" tabIndex={0}>
-    {error ? <><p role="alert">{error}</p><button className="secondary" onClick={() => { setError(''); setAttempt(n => n + 1); }}>Try again</button></> : !items ? <p>Loading bottles…</p> :
+    {error ? <><p role="alert">{error}</p><button className="secondary" onClick={retry}>Try again</button></> : !items ? <p>Loading bottles…</p> :
       items.length === 0 ? <div className="empty-collection"><span aria-hidden="true">≈</span><h3>Your first bottle starts here.</h3><p>Once you send a message, you can read it and its replies here.</p><button className="cta" onClick={onWrite}>Write a bottle ↗</button></div> :
       items.map((item, index) => <blockquote key={index}>{item.body}
-        {item.replies.length ? item.replies.map((reply, position) => <p key={position}>
+        {item.replies.length ? item.replies.map(reply => <p key={reply.key}>
+          {fresh.has(reply.key) && <span className="reply-badge">New</span>}
           <strong className="origin">{reply.country ? 'Reply from ' + countries.of(reply.country) : 'Reply'}</strong>
           {reply.body}
         </p>) : <p>Adrift · Awaiting a reply</p>}
@@ -158,11 +201,20 @@ function SupportLink({ compact = false }) {
 }
 function App() {
   const [home, setHome] = useState(true);
+  const inbox = useInbox(home);
+  const count = inbox.fresh.size;
+  useEffect(() => {
+    const title = document.title;
+    if (home && count) document.title = '(' + count + ') ' + title;
+    return () => { document.title = title; };
+  }, [home, count]);
   const [composerKey, setComposerKey] = useState(0);
   return <>
     <header><a href="/" className="brand"><span>≈</span> Bottlepost</a><nav>
       <button aria-pressed={home} className={home ? 'active' : ''} onClick={() => setHome(true)}>The ocean</button>
-      <button aria-pressed={!home} className={home ? '' : 'active'} onClick={() => setHome(false)}>My bottles</button>
+      <button aria-pressed={!home} className={home ? '' : 'active'} onClick={() => setHome(false)}>My bottles
+        <span aria-live="polite">{home && count > 0 && <span className="reply-badge" aria-label={count + ' new replies'}>{count}</span>}</span>
+      </button>
       <SupportLink compact />
     </nav></header>
     <main><section hidden={!home}>
@@ -171,7 +223,7 @@ function App() {
         <p>A few words from you, a little ocean, and a stranger somewhere.</p>
       </div>
       <div className="grid"><OceanArt /><BottlePanel key={composerKey} /></div>
-    </section>{!home && <Collection onWrite={() => { setComposerKey(key => key + 1); setHome(true); }} />}</main>
+    </section>{!home && <Collection {...inbox} onWrite={() => { setComposerKey(key => key + 1); setHome(true); }} />}</main>
     <footer>
       <span>≈ &nbsp; BOTTLEPOST</span>
 

@@ -20,7 +20,7 @@ export const replyToBottle = `INSERT OR IGNORE INTO responses(id, person, body, 
 // Keep the original letter for its sender while any private reply is still readable.
 export const myBottles = `
   SELECT b.id, b.body, b.reply, b.reply_country, e.expires_at,
-         r.body AS response, r.country, r.expires_at AS response_expiry
+         r.rowid AS response_id, r.body AS response, r.country, r.expires_at AS response_expiry
   FROM bottles b JOIN bottle_expiry e ON b.id = e.id
   LEFT JOIN responses r ON r.id = b.id AND r.expires_at > unixepoch() * 1000
   WHERE b.author = ? AND (e.expires_at > unixepoch() * 1000 OR r.id IS NOT NULL)
@@ -30,12 +30,12 @@ export function collectReplies(rows) {
   const letters = new Map();
   for (const row of rows) {
     if (!letters.has(row.id)) {
-      const replies = row.reply ? [{ body: row.reply, country: row.reply_country }] : [];
+      const replies = row.reply ? [{ key: row.id, body: row.reply, country: row.reply_country }] : [];
       letters.set(row.id, { body: row.body, expires_at: row.expires_at, replies });
     }
     if (row.response) {
       const letter = letters.get(row.id);
-      letter.replies.push({ body: row.response, country: row.country, expires_at: row.response_expiry });
+      letter.replies.push({ key: [row.id, row.response_id, row.response_expiry].join('.'), body: row.response, country: row.country, expires_at: row.response_expiry });
       letter.expires_at = Math.max(letter.expires_at, row.response_expiry);
     }
   }
